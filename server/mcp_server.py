@@ -2,9 +2,11 @@
 import json
 import os
 from hashlib import md5
+from typing import Annotated, Any
 import requests
 from mcp.server.fastmcp import FastMCP
 from dotenv import load_dotenv
+from pydantic import Field
 import sys
 
 load_dotenv()
@@ -59,14 +61,29 @@ def call_api(product_id: str, params: dict) -> dict:
     # 调用API
     url = f'https://console.handaas.com/api/v1/integrator/call_api/{INTEGRATOR_ID}'
     try:
-        response = requests.post(url, data=call_params)
+        response = requests.post(url, data=call_params, timeout=30)
         if response.status_code == 200:
-            response_json = response.json()
+            try:
+                response_json = response.json()
+            except ValueError:
+                return "查询失败：上游返回非 JSON 响应"
+            if not isinstance(response_json, dict):
+                return "查询失败：上游返回非对象响应"
             return response_json.get("data", None) or response_json.get("msgCN", None) or response_json
         else:
             return f"接口调用失败，状态码：{response.status_code}"
-    except Exception as e:
+    except requests.Timeout:
+        return "查询失败：上游请求超时"
+    except Exception:
         return "查询失败"
+
+
+def _pagination_error(page_index: Any, page_size: Any, maximum: int = 50) -> dict | None:
+    if isinstance(page_index, bool) or not isinstance(page_index, int) or page_index < 1:
+        return {"error": "pageIndex 必须为大于等于 1 的整数", "parameter": "pageIndex"}
+    if isinstance(page_size, bool) or not isinstance(page_size, int) or not 1 <= page_size <= maximum:
+        return {"error": f"pageSize 必须为 1 到 {maximum} 之间的整数", "parameter": "pageSize"}
+    return None
     
 @mcp.tool()
 def policy_bigdata_approved_project_stats(matchKeyword: str, keywordType: str = None) -> dict:
@@ -261,6 +278,60 @@ def policy_bigdata_policy_search(matchKeyword: str, pnType: str = "全部", agen
 
     # 调用API
     return call_api('66c702b725f04ab44cd24ceb', params)
+
+
+@mcp.tool()
+def policy_bigdata_tech_project_search(
+    name: str = None,
+    region: str = None,
+    agency: str = None,
+    projectProgress: str = None,
+    maxGrantMount: str = None,
+    minGrantMount: str = None,
+    declaredBeginTime: str = None,
+    declaredEndTime: str = None,
+    pageIndex: Annotated[int, Field(ge=1)] = 1,
+    pageSize: Annotated[int, Field(ge=1, le=50)] = 10,
+) -> dict:
+    """
+    检索在报/历史科技项目申报目录与资助额度指南（product_id=66e2d2ca428a1f4cd69c10db）。
+    """
+    if error := _pagination_error(pageIndex, pageSize, 50):
+        return error
+    params = {
+        "name": name,
+        "region": region,
+        "agency": agency,
+        "projectProgress": projectProgress,
+        "maxGrantMount": maxGrantMount,
+        "minGrantMount": minGrantMount,
+        "declaredBeginTime": declaredBeginTime,
+        "declaredEndTime": declaredEndTime,
+        "pageIndex": pageIndex,
+        "pageSize": pageSize,
+    }
+    return call_api("66e2d2ca428a1f4cd69c10db", {k: v for k, v in params.items() if v is not None})
+
+
+@mcp.tool()
+def policy_bigdata_approved_project_list(
+    matchKeyword: str,
+    keywordType: str = None,
+    pageIndex: Annotated[int, Field(ge=1)] = 1,
+    pageSize: Annotated[int, Field(ge=1, le=50)] = 10,
+) -> dict:
+    """
+    查询企业历年获批立项项目明细清单（product_id=66c702b725f04ab44cd24c8f）。
+    """
+    if error := _pagination_error(pageIndex, pageSize, 50):
+        return error
+    params = {
+        "matchKeyword": matchKeyword,
+        "keywordType": keywordType,
+        "pageIndex": pageIndex,
+        "pageSize": pageSize,
+    }
+    return call_api("66c702b725f04ab44cd24c8f", {k: v for k, v in params.items() if v is not None})
 
 
 if __name__ == "__main__":
