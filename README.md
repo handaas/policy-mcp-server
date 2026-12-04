@@ -9,6 +9,8 @@
 - 🎯 政策详情查询
 - 📜 政策搜索功能
 - 🏛️ 政府项目分布分析
+- 🔬 科技项目申报目录搜索
+- 📋 企业历年获批项目明细查询
 
 ## 环境要求
 
@@ -205,6 +207,42 @@ python server/mcp_server.py streamable-http
   - `pnRegion`: 发布地区
   - `pnText`: 政策内容
 
+### 5. policy_bigdata_tech_project_search
+**功能**: 科技项目申报目录搜索
+
+按项目名称、地区、主管部门、申报进度及资助金额区间检索科技项目申报目录与指南。
+
+**参数**:
+- `name` (可选): 项目名称关键词
+- `region` (可选): 地区筛选
+- `agency` (可选): 主管机构或发布部门
+- `projectProgress` (可选): 申报进度状态
+- `minGrantMount` (可选): 最低资助金额
+- `maxGrantMount` (可选): 最高资助金额
+- `declaredBeginTime` (可选): 申报开始日期 - 格式："YYYY-MM-DD"
+- `declaredEndTime` (可选): 申报结束日期 - 格式："YYYY-MM-DD"
+- `pageIndex` (可选): 页码 - 从1开始，默认1
+- `pageSize` (可选): 分页大小 - 一页最多获取50条数据，默认10
+
+**返回值**:
+- `total`: 总数
+- `resultList`: 科技项目申报目录列表
+
+### 6. policy_bigdata_approved_project_list
+**功能**: 企业历年获批项目明细查询
+
+分页查询企业历年获批立项的政策与科技项目明细清单。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id
+- `keywordType` (可选): 主体类型 - name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码
+- `pageIndex` (可选): 页码 - 从1开始，默认1
+- `pageSize` (可选): 分页大小 - 一页最多获取50条数据，默认10
+
+**返回值**:
+- `total`: 总数
+- `resultList`: 企业获批项目明细列表
+
 ## 使用场景
 
 1. **政策申报**: 企业了解可申请的政策支持和补贴项目，寻找合适的申报机会
@@ -239,3 +277,9 @@ python server/mcp_server.py streamable-http
 8. 最近有哪些针对新能源汽车的政策支持？
 9. 深圳市今年发布了哪些科技创新相关的申报指南？
 10. 有哪些国家级的人工智能产业扶持政策？
+
+### policy_bigdata_tech_project_search (科技项目申报目录搜索)
+1. 搜索广东省当前在报的人工智能科技扶持项目
+
+### policy_bigdata_approved_project_list (企业历年获批项目明细查询)
+1. 查询某企业历年获批立项的政府资助项目清单
