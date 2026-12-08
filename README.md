@@ -11,6 +11,9 @@
 - 🏛️ 政府项目分布分析
 - 🔬 科技项目申报目录搜索
 - 📋 企业历年获批项目明细查询
+- 💡 企业专利结构与年度申请趋势统计
+- 🏅 高新技术企业资质证书核验
+- 🏆 企业荣誉称号与专精特新资质查询
 
 ## 环境要求
 
@@ -112,6 +115,20 @@ python server/mcp_server.py streamable-http
 
 
 ## 可用工具
+
+本服务共提供 **9 个工具**：
+
+| 序号 | 工具英文名 | 工具中文名 | 核心说明 |
+| ---: | --- | --- | --- |
+| 1 | `policy_bigdata_fuzzy_search` | 关键词查询企业 | 根据提供的产品名称关键词，查询并返回与之相关的企业详细信息，包括企业基本资料及相关营业数据 |
+| 2 | `policy_bigdata_approved_project_stats` | 企业获批项目统计 | 查询企业所获批项目的统计信息，通过输入企业的基本标识信息和主体类型枚举，返回该企业在不同级别（… |
+| 3 | `policy_bigdata_policy_info` | 政策信息 | 政策id查询并返回特定政策的详细信息，包括其发布机构、内容、相关项目、资助金额、及申报时间等 |
+| 4 | `policy_bigdata_policy_search` | 政策搜索 | 旨在根据用户提供的关键词、政策类型和地区信息，检索出符合条件的政策法规、申报指南或公示公告，输… |
+| 5 | `policy_bigdata_tech_project_search` | 科技项目搜索 | 检索在报/历史科技项目申报目录与资助额度指南 |
+| 6 | `policy_bigdata_approved_project_list` | 企业获批项目明细 | 查询企业历年获批立项项目明细清单 |
+| 7 | `policy_bigdata_patent_stats` | 专利统计 | 按专利类型、法律状态与年度分布统计企业技术研发与知产护城河 |
+| 8 | `policy_bigdata_hitech_enterprise_cert` | 高新技术企业资质 | 查询企业高新技术企业认定证书编号、状态、颁证与截止有效期 |
+| 9 | `policy_bigdata_honor_qualifications` | 企业荣誉资质信息 | 查询企业获得的专精特新、小巨人、科技型中小企业及各类政府荣誉认定 |
 
 ### 1. policy_bigdata_fuzzy_search
 **功能**: 企业关键词模糊查询
@@ -242,6 +259,47 @@ python server/mcp_server.py streamable-http
 **返回值**:
 - `total`: 总数
 - `resultList`: 企业获批项目明细列表
+
+### 7. policy_bigdata_patent_stats
+**功能**: 专利统计
+
+查询企业专利统计概况，返回专利总量、专利类型分布（发明/实用新型/外观设计）、法律状态分布及历年申请与授权趋势。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id，如果没有企业全称则先调取fuzzy_search接口获取企业全称。
+- `keywordType` (可选): 主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码）
+
+**返回值**:
+- 专利总量、按类型分布（发明、实用新型、外观设计）统计
+- 按法律状态分布及历年申请/授权趋势统计列表
+
+### 8. policy_bigdata_hitech_enterprise_cert
+**功能**: 高新技术企业资质
+
+查询企业高新技术企业认定资质信息，返回证书编号、当前状态、发证机构、颁证日期与有效期截止日，用于研发属性与政策资格核验。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id，如果没有企业全称则先调取fuzzy_search接口获取企业全称。
+- `pageIndex` (可选): 页码 - 默认从1开始
+- `pageSize` (可选): 分页大小 - 一页最多获取50条数据，范围 1-50
+- `keywordType` (可选): 主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码)
+
+**返回值**:
+- `total`: 高新技术企业证书总数
+- `resultList`: 证书明细（含 `certId`、`certStatus`、`certType`、`certAuthority`、`certPublishTime`、`certExpireTime` 等）
+
+### 9. policy_bigdata_honor_qualifications
+**功能**: 企业荣誉资质信息
+
+查询企业获得的专精特新、瞪羚企业、科技型中小企业、企业技术中心等荣誉资质明细，返回认定类型、认定年份、发布单位与有效状态。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id，如果没有企业全称则先调取fuzzy_search接口获取企业全称。
+- `keywordType` (可选): 主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码)
+
+**返回值**:
+- `total`: 荣誉资质总数
+- `resultList`: 荣誉资质列表（含资质名称、级别、认定年份、颁布机关及状态等）
 
 ## 使用场景
 
